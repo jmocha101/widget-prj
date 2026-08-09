@@ -6,6 +6,7 @@ from tkinter import messagebox, ttk
 
 from src.core.input import validate_source_text
 from src.ollama_client import OllamaClient, OllamaError
+from src.pets import DEFAULT_PET_TYPE, PET_OPTIONS, normalize_pet_type
 
 
 BG = '#10202b'
@@ -35,8 +36,9 @@ class FloatingPetApp:
         self.ollama_available = False
         self.drag_origin = None
         self.client = OllamaClient()
-        self.model_var = tk.StringVar(value='qwen3:4b')
+        self.model_var = tk.StringVar(value='qwen3:8b')
         self.url_var = tk.StringVar(value='http://127.0.0.1:11434')
+        self.pet_var = tk.StringVar(value=DEFAULT_PET_TYPE)
         self.load_settings()
         self.length_var = tk.StringVar(value='standard')
         self.status_var = tk.StringVar(value='본문을 복사한 뒤 클릭하세요')
@@ -111,6 +113,10 @@ class FloatingPetApp:
         tk.Entry(content, textvariable=self.url_var, width=42).pack(fill='x', pady=(3, 10))
         tk.Label(content, text='모델명', bg=BG, fg=MUTED).pack(anchor='w')
         tk.Entry(content, textvariable=self.model_var, width=42).pack(fill='x', pady=(3, 10))
+        tk.Label(content, text='펫 선택', bg=BG, fg=MUTED).pack(anchor='w')
+        for key, label, _filename in PET_OPTIONS:
+            ttk.Radiobutton(content, text=label, value=key, variable=self.pet_var,
+                            command=self.apply_pet_choice).pack(anchor='w')
         message = tk.StringVar(value='연결 확인을 눌러 상태를 확인하세요.')
         tk.Label(content, textvariable=message, bg=BG, fg=ACCENT, wraplength=330, justify='left').pack(fill='x', pady=(4, 10))
 
@@ -214,7 +220,11 @@ class FloatingPetApp:
         self.source_text = ''; self.result = None; self.state = 'idle'; self.source_box.delete('1.0', 'end'); self.result_box.configure(state='normal'); self.result_box.delete('1.0', 'end'); self.result_box.configure(state='disabled'); self.status_var.set('본문을 복사한 뒤 클릭하세요'); self.update_action_state()
 
     def save_settings(self):
-        Path('settings.json').write_text(json.dumps({'ollama_url': self.url_var.get(), 'model': self.model_var.get()}), encoding='utf-8')
+        Path('settings.json').write_text(json.dumps({
+            'ollama_url': self.url_var.get(),
+            'model': self.model_var.get(),
+            'pet_type': normalize_pet_type(self.pet_var.get()),
+        }), encoding='utf-8')
 
     def load_settings(self):
         path = Path('settings.json')
@@ -223,8 +233,15 @@ class FloatingPetApp:
             values = json.loads(path.read_text(encoding='utf-8'))
             self.url_var.set(values.get('ollama_url', self.url_var.get()))
             self.model_var.set(values.get('model', self.model_var.get()))
+            self.pet_var.set(normalize_pet_type(values.get('pet_type')))
         except (OSError, json.JSONDecodeError):
             pass
+
+    def apply_pet_choice(self):
+        self.pet_var.set(normalize_pet_type(self.pet_var.get()))
+        self.save_settings()
+        if self.root.winfo_width() <= 88:
+            self._build_collapsed()
 
     def collapse(self):
         self.root.geometry('88x88'); self._build_collapsed()
