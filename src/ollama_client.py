@@ -17,7 +17,7 @@ def validate_ollama_url(base_url: str) -> bool:
 
 
 class OllamaClient:
-    def __init__(self, base_url: str = 'http://127.0.0.1:11434', timeout: int = 120):
+    def __init__(self, base_url: str = 'http://127.0.0.1:11434', timeout: int = 300):
         if not validate_ollama_url(base_url):
             raise OllamaError('Ollama 주소는 localhost 또는 127.0.0.1의 HTTP 주소만 사용할 수 있습니다.')
         self.base_url = base_url.rstrip('/')

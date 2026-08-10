@@ -333,7 +333,8 @@ class FloatingPetApp:
         if self.state == 'processing':
             self.run_button.configure(text='취소', style='TButton', command=self.cancel, state='normal')
         else:
-            ready = self.state in ('ready', 'success', 'partial_success') and self.ollama_available
+            # model_error/cancelled 이후에도 유효한 본문이 남아 있으면 재시도할 수 있어야 합니다.
+            ready = self.state != 'invalid_input' and self.ollama_available and bool(self.source_text)
             label = '다시 요약' if self.summary else '요약 실행'
             self.run_button.configure(text=label, style='Accent.TButton', command=self.run_summary,
                                       state='normal' if ready else 'disabled')
