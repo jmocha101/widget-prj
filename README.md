@@ -100,6 +100,20 @@ python run.py
 python -m unittest discover -s test -v
 ```
 
+## exe로 패키징해서 내부망에 반입하기 (선택)
+
+내부망 PC에 Python을 설치할 수 없거나, 다른 임직원에게 배포해야 할 때는 exe 1개로 패키징합니다. **빌드는 인터넷이 되는 Windows PC에서** 하고, 만들어진 exe만 내부망으로 옮깁니다.
+
+```powershell
+cd widget-prj
+powershell -ExecutionPolicy Bypass -File packaging\build_exe.ps1
+```
+
+- 결과물: `dist\DocSummaryWidget.exe` — 이 파일 하나만 반입하면 됩니다. Python 설치가 필요 없습니다.
+- 스펙 파일은 `packaging/widget.spec`입니다. 아이콘·리소스를 추가하면 이 파일의 `datas`에 등록합니다.
+- 내부망 PC의 백신·화이트리스트 정책에서 서명되지 않은 새 exe를 막을 수 있습니다. 첫 실행이 차단되면 예외 처리를 요청하세요.
+- exe로 실행해도 원문·결과 비저장, Ollama loopback 전용 등 보안 제약은 코드에 그대로 남아 있습니다. 별도 설정이 필요하지 않습니다.
+
 ## 개인정보·전송 범위
 
 - 공문 원문은 사용자가 요약을 실행할 때 설정된 Ollama 주소로만 전송됩니다.
