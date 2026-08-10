@@ -2,6 +2,7 @@ import json
 import unittest
 
 from src.core.input import normalize_clipboard_text, validate_source_text
+from src.core.review import build_review_prompt, parse_review_response
 from src.core.state import next_state
 from src.core.summary import build_summary_prompt, parse_summary_response
 from src.ollama_client import validate_ollama_url
@@ -32,6 +33,33 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(complete.status, 'success')
         partial = parse_summary_response(json.dumps({'keyPoint': '회의 개최'}))
         self.assertEqual(partial.status, 'partial_success')
+
+    def test_review_prompt_pins_verdict_values_and_source(self):
+        prompt = build_review_prompt('교육은 4월 1일부터 시행합니다.')
+        self.assertIn('원문에 없는 정보', prompt)
+        self.assertIn('일부 보완 후 결재 권장', prompt)
+        self.assertIn('4월 1일', prompt)
+
+    def test_parses_review_sections_and_normalizes_items(self):
+        complete = parse_review_response(json.dumps({
+            'verdict': '일부 보완 후 결재 권장',
+            'overview': '정보보안 교육 실시 안내입니다.',
+            'strengths': [{'title': '목적 명확성', 'detail': '법률 근거가 제시되어 있습니다.'}],
+            'improvements': ['담당자 연락처가 없습니다.'],
+            'checklist': [{'detail': '수신처를 확인하세요.'}],
+        }))
+        self.assertEqual(complete.status, 'success')
+        self.assertEqual(complete.data['verdict'], '일부 보완 후 결재 권장')
+        self.assertEqual(complete.data['strengths'][0]['title'], '목적 명확성')
+        self.assertEqual(complete.data['improvements'][0], {'title': '', 'detail': '담당자 연락처가 없습니다.'})
+        self.assertEqual(complete.data['checklist'][0]['title'], '')
+
+    def test_review_falls_back_on_unknown_verdict_and_missing_fields(self):
+        partial = parse_review_response(json.dumps({'verdict': '그냥 통과'}))
+        self.assertEqual(partial.status, 'partial_success')
+        self.assertEqual(partial.data['verdict'], '확인 필요')
+        self.assertEqual(partial.data['strengths'], [])
+        self.assertEqual(parse_review_response('not json').status, 'model_error')
 
     def test_state_transitions(self):
         self.assertEqual(next_state('ready', 'summarize'), 'processing')

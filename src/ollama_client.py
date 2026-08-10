@@ -4,6 +4,7 @@ import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
+from src.core.review import build_review_prompt, parse_review_response
 from src.core.summary import build_summary_prompt, parse_summary_response
 
 
@@ -46,18 +47,25 @@ class OllamaClient:
             return False, f'모델을 찾을 수 없습니다: {model}'
         return True, f'Ollama 연결됨 · {model}'
 
-    def summarize(self, source_text: str, length: str, model: str, cancel_event: threading.Event | None = None):
+    def _chat(self, prompt: str, model: str, num_predict: int, cancel_event: threading.Event | None):
         if cancel_event and cancel_event.is_set():
             raise OllamaError('요청이 취소되었습니다.')
         result = self._request('/api/chat', {
             'model': model,
-            'messages': [{'role': 'user', 'content': build_summary_prompt(source_text, length)}],
+            'messages': [{'role': 'user', 'content': prompt}],
             'stream': False,
             'format': 'json',
             'think': False,
-            'options': {'num_predict': 512, 'temperature': 0.1},
+            'options': {'num_predict': num_predict, 'temperature': 0.1},
         })
         if cancel_event and cancel_event.is_set():
             raise OllamaError('요청이 취소되었습니다.')
-        message = result.get('message', {}).get('content', '')
+        return result.get('message', {}).get('content', '')
+
+    def summarize(self, source_text: str, length: str, model: str, cancel_event: threading.Event | None = None):
+        message = self._chat(build_summary_prompt(source_text, length), model, 512, cancel_event)
         return parse_summary_response(message)
+
+    def review(self, source_text: str, model: str, cancel_event: threading.Event | None = None):
+        message = self._chat(build_review_prompt(source_text), model, 1024, cancel_event)
+        return parse_review_response(message)
