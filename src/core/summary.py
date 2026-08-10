@@ -2,6 +2,24 @@ import json
 
 SUMMARY_FIELDS = ('keyPoint', 'requests', 'deadlines', 'contacts', 'cautions', 'evidence')
 
+FIELD_LABELS = {
+    'keyPoint': '핵심 내용',
+    'requests': '요청사항',
+    'deadlines': '기한',
+    'contacts': '담당·문의',
+    'cautions': '주의사항',
+    'evidence': '원문 근거',
+}
+
+# keyPoint는 상단 배너에 따로 표시하므로 탭에서 제외합니다.
+SUMMARY_GROUPS = (
+    ('action', '요청·기한', ('requests', 'deadlines')),
+    ('contact', '담당·주의', ('contacts', 'cautions')),
+    ('evidence', '근거 문장', ('evidence',)),
+)
+
+LENGTHS = (('short', '짧게'), ('standard', '표준'), ('detailed', '상세'))
+
 
 def build_summary_prompt(source_text: str, length: str) -> str:
     return (
