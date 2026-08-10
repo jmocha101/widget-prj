@@ -23,11 +23,16 @@
 ## 작업 규칙
 
 1. 작업 전에 다음을 먼저 확인한다.
+   - `.docs/instruction/` 하위 문서를 모두 읽는다. 일부만 골라 읽지 않는다.
+     - `framework-instruction.md` — 언어·GUI·HTTP·동시성 등 기술 스택 기준.
+     - `architecture-instruction.md` — 폴더 구조, tkinter/도메인 로직 분리, 비동기·상태 경계.
+     - `code-style-instruction.md` — 네이밍, 주석, tkinter 그리기 패턴.
+     - `file-convention-instruction.md` — 문서·코드 산출물 저장 위치와 금지 사항.
+     - `agent-instruction.md` — 에이전트 작업 순서와 완료 보고 기준.
+     - `ollama-api-instruction.md` — Ollama 요청·응답 스펙과 타임아웃 이력 (실검증 완료).
    - `.docs/impl_plans/` — 요구사항 원문과 단계별 구현 계획. 파일명 규칙은 `YYYY-MM-DD_주제_유형.md` (예: `impl_plan`, `brainstorming`, `디자인`).
-   - `src/ui_kit.py` — 요약·검토 패널이 공유하는 색상·폰트·`round_rect`·`HeaderIconBar` 등. 새 패널을 만들 때 색상 상수를 다시 정의하지 말고 여기서 가져온다.
-   - `src/core/*.py` — 프롬프트 생성과 응답 파싱은 tkinter와 분리된 순수 함수로 유지한다 (`summary.py`, `review.py`, `input.py`, `state.py`).
 2. **요약과 검토를 섞지 않는다.** 한쪽 기능을 고치다가 다른 쪽의 코드·프롬프트·필드·테스트를 임의로 바꾸지 않는다. 두 기능을 동시에 건드려야 하는 변경이면 먼저 사용자에게 범위를 확인한다.
-3. 새 요구사항이나 구현 계획 문서는 `.docs/impl_plans/`에 날짜 접두어 파일로 저장한다. 반복 적용되는 기술 기준이 쌓이면 `.docs/instruction/`으로 분리를 검토한다 (현재는 아직 없음).
+3. 새 요구사항이나 구현 계획 문서는 `.docs/impl_plans/`에 날짜 접두어 파일로 저장한다. 반복 적용되는 기술 기준을 바꾸면 `.docs/instruction/`의 해당 문서를 함께 갱신한다.
 4. 코드를 바꾼 뒤에는 항상 아래를 실행하고 통과를 확인한다.
    ```
    python -m unittest discover -s test -v
